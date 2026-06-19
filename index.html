@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BadalTa Bihar — Promotion Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0d0f1a;--paper:#f4f1eb;--card:#fff;--accent:#e8400c;--gold:#f5a623;
+  --teal:#0d9488;--violet:#7c3aed;--green:#16a34a;--red:#dc2626;--yellow:#d97706;
+  --border:#e2ddd6;--muted:#9e9a94;--shadow:0 2px 20px rgba(13,15,26,.08);
+  --shadow-lg:0 8px 40px rgba(13,15,26,.14);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--paper);color:var(--ink);min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:999;opacity:.03;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:200px}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:220px;background:var(--ink);display:flex;flex-direction:column;z-index:100}
+.sidebar-logo{padding:26px 24px 18px;border-bottom:1px solid rgba(255,255,255,.08)}
+.logo-mark{font-family:'Syne',sans-serif;font-weight:800;font-size:17px;color:#fff;letter-spacing:-.5px;line-height:1.2}
+.logo-sub{font-size:10px;color:rgba(255,255,255,.3);letter-spacing:2px;text-transform:uppercase;margin-top:3px}
+.live-dot{display:inline-block;width:7px;height:7px;background:var(--accent);border-radius:50%;margin-right:6px;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.4)}}
+.nav{flex:1;padding:14px 0}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 22px;cursor:pointer;color:rgba(255,255,255,.4);font-size:13px;font-weight:500;transition:all .18s;border-left:3px solid transparent}
+.nav-item:hover{color:rgba(255,255,255,.8);background:rgba(255,255,255,.04)}
+.nav-item.active{color:#fff;background:rgba(255,255,255,.07);border-left-color:var(--accent)}
+.nav-icon{width:16px;height:16px;flex-shrink:0}
+.nav-badge{margin-left:auto;background:var(--accent);color:#fff;font-size:10px;font-weight:700;padding:1px 7px;border-radius:20px}
+.sidebar-footer{padding:14px 22px;border-top:1px solid rgba(255,255,255,.07)}
+.sidebar-footer span{font-size:10px;color:rgba(255,255,255,.18);letter-spacing:1px}
+.main{margin-left:220px;min-height:100vh;display:flex;flex-direction:column}
+.topbar{background:var(--card);border-bottom:1px solid var(--border);padding:13px 30px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;box-shadow:var(--shadow)}
+.topbar-title{font-family:'Syne',sans-serif;font-weight:700;font-size:14px}
+.topbar-title span{color:var(--muted);font-weight:400}
+.topbar-actions{display:flex;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;border:none;font-family:'DM Sans',sans-serif;transition:all .18s}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:#c93508;transform:translateY(-1px);box-shadow:0 4px 14px rgba(232,64,12,.3)}
+.btn-ghost{background:transparent;color:var(--ink);border:1.5px solid var(--border)}
+.btn-ghost:hover{background:var(--paper)}
+.btn-sm{padding:6px 12px;font-size:12px}
+.btn-danger{background:var(--red);color:#fff}
+.btn-danger:hover{background:#b91c1c}
+.btn-teal{background:var(--teal);color:#fff}
+.btn-teal:hover{background:#0a7a70;transform:translateY(-1px)}
+.content{padding:30px;flex:1}
+.page{display:none}
+.page.active{display:block;animation:fadeUp .3s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.section-header{margin-bottom:24px}
+.section-header h2{font-family:'Syne',sans-serif;font-weight:800;font-size:24px;letter-spacing:-.5px}
+.section-header p{color:var(--muted);font-size:13px;margin-top:3px}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
+.kpi-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;position:relative;overflow:hidden;transition:all .2s}
+.kpi-card:hover{box-shadow:var(--shadow-lg);transform:translateY(-2px)}
+.kpi-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.kpi-card.c-orange::before{background:var(--accent)}
+.kpi-card.c-green::before{background:var(--green)}
+.kpi-card.c-red::before{background:var(--red)}
+.kpi-card.c-violet::before{background:var(--violet)}
+.kpi-card.c-teal::before{background:var(--teal)}
+.kpi-card.c-gold::before{background:var(--gold)}
+.kpi-label{font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.kpi-value{font-family:'Syne',sans-serif;font-weight:800;font-size:26px;letter-spacing:-1px}
+.kpi-sub{font-size:11px;color:var(--muted);margin-top:5px}
+.kpi-icon{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:32px;opacity:.07}
+.chart-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:24px}
+.chart-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px}
+.chart-card h3{font-family:'Syne',sans-serif;font-weight:700;font-size:13px;margin-bottom:18px}
+.bar-chart{display:flex;flex-direction:column;gap:9px}
+.bar-row{display:flex;align-items:center;gap:10px}
+.bar-label{font-size:11px;color:var(--muted);width:86px;flex-shrink:0;font-weight:500}
+.bar-track{flex:1;height:7px;background:var(--paper);border-radius:99px;overflow:hidden}
+.bar-fill{height:100%;border-radius:99px;transition:width .7s cubic-bezier(.4,0,.2,1)}
+.bar-val{font-size:11px;font-weight:600;width:72px;text-align:right;flex-shrink:0}
+.donut-wrap{display:flex;align-items:center;gap:22px}
+.donut-legend{display:flex;flex-direction:column;gap:9px}
+.donut-item{display:flex;align-items:center;gap:8px;font-size:12px}
+.donut-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.donut-item-label{color:var(--muted)}
+.donut-item-val{font-weight:700;color:var(--ink);margin-left:auto;padding-left:12px}
+.toolbar{display:flex;gap:10px;align-items:center;margin-bottom:16px;flex-wrap:wrap}
+.search-wrap{position:relative;flex:1;min-width:180px}
+.search-wrap input{width:100%;padding:9px 12px 9px 36px;border:1.5px solid var(--border);border-radius:9px;font-size:13px;background:var(--card);font-family:'DM Sans',sans-serif;color:var(--ink);transition:border .2s}
+.search-wrap input:focus{outline:none;border-color:var(--accent)}
+.search-wrap svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.filter-select{padding:9px 28px 9px 12px;border:1.5px solid var(--border);border-radius:9px;font-size:13px;background:var(--card);font-family:'DM Sans',sans-serif;color:var(--ink);cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%239e9a94' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center}
+.filter-select:focus{outline:none;border-color:var(--accent)}
+.table-wrap{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.table-scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px;min-width:1200px}
+thead tr{background:var(--ink)}
+th{padding:12px 14px;text-align:left;font-family:'Syne',sans-serif;font-weight:600;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,.6);white-space:nowrap}
+th:first-child{color:rgba(255,255,255,.3);width:44px;text-align:center}
+tbody tr{border-bottom:1px solid var(--border);transition:background .12s;cursor:pointer}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:#faf9f7}
+td{padding:11px 14px;vertical-align:middle}
+td:first-child{text-align:center;color:var(--muted);font-size:11px;font-weight:600}
+.td-name{font-weight:500;font-size:13px}
+.td-org{color:var(--muted);font-size:11px}
+.td-contact{font-size:11px;color:var(--muted);letter-spacing:.3px}
+.td-amount{font-family:'Syne',sans-serif;font-weight:700;font-size:13px}
+.td-amount.g{color:var(--green)}
+.td-amount.r{color:var(--red)}
+.platform-tag{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:99px;font-size:10px;font-weight:700;white-space:nowrap}
+.pt-instagram{background:#fce7f3;color:#be185d}
+.pt-youtube{background:#fee2e2;color:#b91c1c}
+.pt-facebook{background:#dbeafe;color:#1d4ed8}
+.pt-twitter{background:#e0f2fe;color:#0369a1}
+.pt-linkedin{background:#dbeafe;color:#1e40af}
+.pt-snapchat{background:#fef9c3;color:#854d0e}
+.pt-whatsapp{background:#dcfce7;color:#166534}
+.pt-telegram{background:#e0f2fe;color:#075985}
+.pt-all4{background:linear-gradient(135deg,#fce7f3,#fee2e2,#dbeafe,#e0f2fe);color:#0d0f1a;border:1px solid #e2ddd6}
+.pt-other{background:#f3f4f6;color:#374151}
+.status-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:99px;font-size:10px;font-weight:700}
+.sb-paid{background:#dcfce7;color:#15803d}
+.sb-pending{background:#fee2e2;color:#b91c1c}
+.sb-partial{background:#fef3c7;color:#92400e}
+.sd{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.sd-paid{background:var(--green)}
+.sd-pending{background:var(--red)}
+.sd-partial{background:var(--yellow)}
+.video-links-cell{display:flex;flex-direction:column;gap:2px}
+.vl-item{font-size:10px;color:var(--teal);text-decoration:none;display:flex;align-items:center;gap:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px}
+.vl-item:hover{text-decoration:underline}
+.story-thumbs{display:flex;gap:4px}
+.story-thumb{width:28px;height:28px;border-radius:5px;object-fit:cover;border:1.5px solid var(--border)}
+.action-btn{background:none;border:none;cursor:pointer;padding:4px;border-radius:6px;color:var(--muted);transition:all .15s;display:inline-flex}
+.action-btn:hover{background:var(--paper);color:var(--ink)}
+.actions-cell{display:flex;gap:3px;justify-content:flex-end}
+.table-footer{padding:12px 18px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--border);background:var(--paper)}
+.table-footer span{font-size:12px;color:var(--muted)}
+.empty-state{padding:60px 24px;text-align:center}
+.empty-state .emoji{font-size:44px;margin-bottom:10px}
+.empty-state h3{font-family:'Syne',sans-serif;font-weight:700;font-size:15px;margin-bottom:5px}
+.empty-state p{color:var(--muted);font-size:13px}
+.modal-overlay{position:fixed;inset:0;background:rgba(13,15,26,.55);backdrop-filter:blur(6px);z-index:500;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--card);border-radius:20px;width:760px;max-width:96vw;max-height:92vh;overflow-y:auto;box-shadow:0 30px 90px rgba(13,15,26,.25);transform:scale(.95) translateY(10px);transition:transform .25s cubic-bezier(.4,0,.2,1)}
+.modal-overlay.open .modal{transform:scale(1) translateY(0)}
+.modal-header{padding:22px 26px 0;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--card);z-index:1;padding-bottom:14px;border-bottom:1px solid var(--border)}
+.modal-header h3{font-family:'Syne',sans-serif;font-weight:800;font-size:17px}
+.modal-close{background:var(--paper);border:none;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);font-size:15px;transition:all .15s}
+.modal-close:hover{background:var(--border);color:var(--ink)}
+.modal-body{padding:22px 26px 26px}
+.form-section{margin-bottom:22px}
+.form-section-title{font-family:'Syne',sans-serif;font-weight:700;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.form-section-title::after{content:'';flex:1;height:1px;background:var(--border)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.form-grid.cols-3{grid-template-columns:1fr 1fr 1fr}
+.form-grid.full{grid-template-columns:1fr}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-group label{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.5px;text-transform:uppercase}
+.form-group input,.form-group select,.form-group textarea{padding:9px 12px;border:1.5px solid var(--border);border-radius:9px;font-size:13px;font-family:'DM Sans',sans-serif;color:var(--ink);background:var(--paper);transition:border .18s}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:none;border-color:var(--accent);background:#fff}
+.form-group textarea{resize:vertical;min-height:70px}
+.all4-notice{background:linear-gradient(135deg,#fff8f5,#fff0f9);border:1.5px solid #fcd5c0;border-radius:10px;padding:12px 14px;font-size:12px;color:var(--ink);display:none;margin-top:8px;line-height:1.6}
+.all4-notice strong{color:var(--accent)}
+.all4-chips{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.all4-chip{padding:3px 10px;border-radius:99px;font-size:10px;font-weight:700}
+.video-links-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.vl-input-wrap{display:flex;align-items:center;gap:7px}
+.vl-num{font-family:'Syne',sans-serif;font-weight:700;font-size:11px;color:var(--muted);width:20px;flex-shrink:0;text-align:center}
+.vl-input-wrap input{flex:1;padding:8px 12px;border:1.5px solid var(--border);border-radius:9px;font-size:12px;font-family:'DM Sans',sans-serif;color:var(--ink);background:var(--paper);transition:border .18s}
+.vl-input-wrap input:focus{outline:none;border-color:var(--teal);background:#fff}
+.story-upload-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.story-upload-box{border:2px dashed var(--border);border-radius:12px;padding:16px;text-align:center;transition:all .2s;cursor:pointer;position:relative}
+.story-upload-box:hover{border-color:var(--accent);background:#fff8f5}
+.story-upload-box.has-img{border-style:solid;border-color:var(--teal)}
+.story-upload-box input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.story-preview{width:100%;height:110px;object-fit:cover;border-radius:8px;display:none}
+.story-placeholder{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 0}
+.story-placeholder svg{color:var(--muted)}
+.story-placeholder span{font-size:11px;color:var(--muted);font-weight:500}
+.story-label{font-size:11px;font-weight:700;color:var(--ink);margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.story-badge{padding:2px 7px;background:var(--paper);border:1px solid var(--border);border-radius:99px;font-size:10px;color:var(--muted)}
+.story-remove{position:absolute;top:8px;right:8px;background:var(--red);color:#fff;border:none;border-radius:50%;width:20px;height:20px;font-size:11px;cursor:pointer;display:none;align-items:center;justify-content:center;z-index:2}
+.modal-footer{padding:0 26px 22px;display:flex;gap:10px;justify-content:flex-end}
+.monthly-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.month-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;transition:all .2s}
+.month-card:hover{box-shadow:var(--shadow-lg);transform:translateY(-2px)}
+.month-name{font-family:'Syne',sans-serif;font-weight:700;font-size:13px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between}
+.month-stat{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--border)}
+.month-stat:last-of-type{border:none}
+.month-stat-label{font-size:11px;color:var(--muted);font-weight:500}
+.month-stat-val{font-size:12px;font-weight:700;font-family:'Syne',sans-serif}
+.month-bar{height:3px;background:var(--paper);border-radius:99px;margin-top:10px;overflow:hidden}
+.month-bar-fill{height:100%;background:var(--accent);border-radius:99px;transition:width .6s ease}
+.month-pct{font-size:10px;color:var(--muted);margin-top:5px;text-align:right}
+.confirm-overlay{position:fixed;inset:0;background:rgba(13,15,26,.5);backdrop-filter:blur(4px);z-index:600;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.confirm-overlay.open{opacity:1;pointer-events:all}
+.confirm-box{background:var(--card);border-radius:16px;padding:28px;max-width:340px;width:92%;box-shadow:0 24px 60px rgba(13,15,26,.2);text-align:center}
+.confirm-box h4{font-family:'Syne',sans-serif;font-weight:800;font-size:16px;margin-bottom:7px}
+.confirm-box p{color:var(--muted);font-size:13px;margin-bottom:20px;line-height:1.6}
+.confirm-actions{display:flex;gap:10px;justify-content:center}
+.toast-container{position:fixed;bottom:22px;right:22px;display:flex;flex-direction:column;gap:7px;z-index:1000}
+.toast{background:var(--ink);color:#fff;padding:11px 16px;border-radius:11px;font-size:13px;font-weight:500;display:flex;align-items:center;gap:9px;box-shadow:var(--shadow-lg);transform:translateX(120%);transition:transform .3s cubic-bezier(.4,0,.2,1);max-width:300px}
+.toast.show{transform:translateX(0)}
+.toast-icon{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0}
+.toast.success .toast-icon{background:var(--green)}
+.toast.error .toast-icon{background:var(--red)}
+.toast.info .toast-icon{background:var(--teal)}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px}
+.detail-overlay{position:fixed;inset:0;background:rgba(13,15,26,.5);backdrop-filter:blur(4px);z-index:400;display:flex;align-items:center;justify-content:flex-end;opacity:0;pointer-events:none;transition:opacity .25s}
+.detail-overlay.open{opacity:1;pointer-events:all}
+.detail-panel{background:var(--card);width:420px;max-width:96vw;height:100%;overflow-y:auto;box-shadow:-10px 0 60px rgba(13,15,26,.15);transform:translateX(100%);transition:transform .3s cubic-bezier(.4,0,.2,1)}
+.detail-overlay.open .detail-panel{transform:translateX(0)}
+.detail-header{padding:22px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--card);z-index:1}
+.detail-header h3{font-family:'Syne',sans-serif;font-weight:800;font-size:16px}
+.detail-body{padding:22px 24px}
+.detail-section{margin-bottom:22px}
+.detail-section-title{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.detail-row{display:flex;justify-content:space-between;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--border)}
+.detail-row:last-child{border:none}
+.detail-row-label{font-size:12px;color:var(--muted);flex-shrink:0;width:120px}
+.detail-row-val{font-size:12px;font-weight:500;text-align:right;word-break:break-all}
+.detail-videos{display:flex;flex-direction:column;gap:7px}
+.detail-video-link{display:flex;align-items:center;gap:7px;padding:8px 10px;background:var(--paper);border-radius:8px;border:1px solid var(--border)}
+.detail-video-link a{color:var(--teal);font-size:12px;text-decoration:none;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.detail-video-link a:hover{text-decoration:underline}
+.detail-video-num{font-size:10px;font-weight:700;color:var(--muted);width:16px;flex-shrink:0}
+.detail-stories{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.detail-story{border-radius:10px;overflow:hidden;border:1px solid var(--border)}
+.detail-story img{width:100%;height:130px;object-fit:cover;display:block}
+.detail-story-label{font-size:10px;font-weight:600;color:var(--muted);padding:6px 10px;background:var(--paper);text-align:center}
+.detail-story-empty{height:130px;background:var(--paper);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px}
+
+/* ── MONEY DISTRIBUTION STYLES ── */
+.money-layout{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:24px}
+.money-layout.full-w{grid-template-columns:1fr}
+.money-panel{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.money-panel-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.money-panel-header h3{font-family:'Syne',sans-serif;font-weight:700;font-size:13px;display:flex;align-items:center;gap:8px}
+.money-panel-icon{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px}
+.mpi-salary{background:#fff0e6}
+.mpi-project{background:#e6f9f5}
+.mpi-summary{background:#f0ebff}
+.salary-person-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:16px 20px}
+.salary-person-card{border:1px solid var(--border);border-radius:12px;padding:14px;text-align:center;transition:all .2s;position:relative;overflow:hidden}
+.salary-person-card:hover{box-shadow:var(--shadow)}
+.salary-person-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.spc-vishal::before{background:#7c3aed}
+.spc-sarvjeet::before{background:#e8400c}
+.spc-abid::before{background:#0d9488}
+.spc-avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:15px;color:#fff;margin:0 auto 8px}
+.av-vishal{background:#7c3aed}
+.av-sarvjeet{background:#e8400c}
+.av-abid{background:#0d9488}
+.spc-name{font-family:'Syne',sans-serif;font-weight:700;font-size:12px;margin-bottom:2px}
+.spc-role{font-size:10px;color:var(--muted);margin-bottom:10px}
+.spc-total{font-family:'Syne',sans-serif;font-weight:800;font-size:18px;color:var(--ink)}
+.spc-total-label{font-size:10px;color:var(--muted);margin-top:2px}
+.spc-btn{margin-top:10px;width:100%;padding:6px;background:var(--paper);border:1px solid var(--border);border-radius:7px;font-size:11px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;color:var(--ink);transition:all .15s}
+.spc-btn:hover{background:var(--border)}
+.expense-table-wrap{overflow-x:auto}
+.expense-table{width:100%;border-collapse:collapse;font-size:12px;min-width:600px}
+.expense-table th{padding:10px 14px;text-align:left;font-family:'Syne',sans-serif;font-weight:600;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,.6);white-space:nowrap;background:var(--ink)}
+.expense-table th:first-child{color:rgba(255,255,255,.3);width:40px;text-align:center}
+.expense-table tbody tr{border-bottom:1px solid var(--border);transition:background .12s}
+.expense-table tbody tr:last-child{border-bottom:none}
+.expense-table tbody tr:hover{background:#faf9f7}
+.expense-table td{padding:10px 14px;vertical-align:middle}
+.expense-table td:first-child{text-align:center;color:var(--muted);font-size:11px;font-weight:600}
+.cat-tag{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:99px;font-size:10px;font-weight:700}
+.cat-salary{background:#ede9fe;color:#5b21b6}
+.cat-project{background:#ccfbf1;color:#065f46}
+.cat-office{background:#fef9c3;color:#854d0e}
+.cat-travel{background:#dbeafe;color:#1e40af}
+.cat-other{background:#f3f4f6;color:#374151}
+.person-tag{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:99px;font-size:10px;font-weight:700}
+.person-vishal{background:#ede9fe;color:#5b21b6}
+.person-sarvjeet{background:#fff0e6;color:#9a3412}
+.person-abid{background:#ccfbf1;color:#065f46}
+.person-na{background:#f3f4f6;color:#374151}
+.money-summary-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:16px 20px}
+.money-stat{text-align:center}
+.money-stat-val{font-family:'Syne',sans-serif;font-weight:800;font-size:20px;margin-bottom:3px}
+.money-stat-label{font-size:10px;color:var(--muted);font-weight:600;letter-spacing:.5px;text-transform:uppercase}
+.money-divider{width:1px;background:var(--border);margin:10px 0}
+/* Distribution modal */
+.distrib-modal{width:580px}
+.salary-history-list{display:flex;flex-direction:column;gap:8px;max-height:260px;overflow-y:auto;padding:0 20px 16px}
+.salary-history-item{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;background:var(--paper);border-radius:9px;border:1px solid var(--border)}
+.shi-left{display:flex;align-items:center;gap:10px}
+.shi-date{font-size:11px;color:var(--muted)}
+.shi-amount{font-family:'Syne',sans-serif;font-weight:700;font-size:14px;color:var(--green)}
+.shi-note{font-size:11px;color:var(--muted);margin-top:2px}
+.shi-del{background:none;border:none;cursor:pointer;color:var(--muted);padding:3px 5px;border-radius:5px;transition:all .15s;font-size:12px}
+.shi-del:hover{background:var(--red);color:#fff}
+</style>
+</head>
+<body>
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark"><span class="live-dot"></span>BadalTa Bihar</div>
+    <div class="logo-sub">Promotion Tracker</div>
+  </div>
+  <nav class="nav">
+    <div class="nav-item active" data-page="dashboard" onclick="navigate('dashboard')">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+      Dashboard
+    </div>
+    <div class="nav-item" data-page="deals" onclick="navigate('deals')">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      All Deals
+      <span class="nav-badge" id="nav-count">0</span>
+    </div>
+    <div class="nav-item" data-page="monthly" onclick="navigate('monthly')">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Monthly View
+    </div>
+    <div class="nav-item" data-page="money" onclick="navigate('money')">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v12M9 9.5h4.5a1.5 1.5 0 010 3h-3a1.5 1.5 0 000 3H15"/></svg>
+      Money Distribution
+    </div>
+    <div class="nav-item" data-page="balance" onclick="navigate('balance')">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+      Current Balance
+    </div>
+  </nav>
+  <div class="sidebar-footer"><span>v3.1 · BadalTa Bihar</span></div>
+</aside>
+<!-- MAIN -->
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="topbar-title">Dashboard <span>— Overview</span></div>
+    <div class="topbar-actions">
+      <button class="btn btn-ghost btn-sm" onclick="exportCSV()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Export CSV
+      </button>
+      <button class="btn btn-primary" id="topbar-add-btn" onclick="openModal()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add Deal
+      </button>
+    </div>
+  </div>
+  <div class="content">
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="section-header">
+        <h2>Overview</h2>
+        <p>Real-time summary of all promotion deals</p>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi-card c-orange"><div class="kpi-label">Total Deal Value</div><div class="kpi-value" id="kpi-total">₹0</div><div class="kpi-sub" id="kpi-total-sub">0 deals</div><div class="kpi-icon">💰</div></div>
+        <div class="kpi-card c-green"><div class="kpi-label">Amount Collected</div><div class="kpi-value" id="kpi-collected">₹0</div><div class="kpi-sub" id="kpi-collected-sub">0 paid</div><div class="kpi-icon">✅</div></div>
+        <div class="kpi-card c-red"><div class="kpi-label">Balance Pending</div><div class="kpi-value" id="kpi-pending">₹0</div><div class="kpi-sub" id="kpi-pending-sub">0 pending</div><div class="kpi-icon">⏳</div></div>
+        <div class="kpi-card c-violet"><div class="kpi-label">Collection Rate</div><div class="kpi-value" id="kpi-rate">0%</div><div class="kpi-sub">of total value</div><div class="kpi-icon">📈</div></div>
+      </div>
+      <div class="chart-row">
+        <div class="chart-card">
+          <h3>Platform-wise Revenue</h3>
+          <div class="bar-chart" id="platform-chart"></div>
+        </div>
+        <div class="chart-card">
+          <h3>Payment Status Split</h3>
+          <div class="donut-wrap">
+            <svg width="130" height="130" viewBox="0 0 130 130">
+              <circle cx="65" cy="65" r="50" fill="none" stroke="#f4f1eb" stroke-width="18"/>
+              <circle id="d-paid" cx="65" cy="65" r="50" fill="none" stroke="#16a34a" stroke-width="18" stroke-dasharray="0 314" stroke-dashoffset="78.5" transform="rotate(-90 65 65)" style="transition:stroke-dasharray .8s ease"/>
+              <circle id="d-partial" cx="65" cy="65" r="50" fill="none" stroke="#d97706" stroke-width="18" stroke-dasharray="0 314" stroke-dashoffset="78.5" transform="rotate(-90 65 65)" style="transition:stroke-dasharray .8s ease"/>
+              <circle id="d-pending" cx="65" cy="65" r="50" fill="none" stroke="#dc2626" stroke-width="18" stroke-dasharray="0 314" stroke-dashoffset="78.5" transform="rotate(-90 65 65)" style="transition:stroke-dasharray .8s ease"/>
+              <text x="65" y="61" text-anchor="middle" font-family="Syne,sans-serif" font-size="18" font-weight="800" fill="#0d0f1a" id="d-center">0</text>
+              <text x="65" y="76" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="9" fill="#9e9a94">deals</text>
+            </svg>
+            <div class="donut-legend">
+              <div class="donut-item"><div class="donut-dot" style="background:#16a34a"></div><span class="donut-item-label">Paid</span><span class="donut-item-val" id="leg-paid">0</span></div>
+              <div class="donut-item"><div class="donut-dot" style="background:#d97706"></div><span class="donut-item-label">Partial</span><span class="donut-item-val" id="leg-partial">0</span></div>
+              <div class="donut-item"><div class="donut-dot" style="background:#dc2626"></div><span class="donut-item-label">Pending</span><span class="donut-item-val" id="leg-pending">0</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- DEALS -->
+    <div class="page" id="page-deals">
+      <div class="section-header">
+        <h2>All Deals</h2>
+        <p>Click any row to view full details</p>
+      </div>
+      <div class="toolbar">
+        <div class="search-wrap">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" placeholder="Search client, org, contact…" id="search-input" oninput="renderTable()">
+        </div>
+        <select class="filter-select" id="filter-platform" onchange="renderTable()">
+          <option value="">All Platforms</option>
+          <option>All 4 (FB+IG+YT+TW)</option>
+          <option>Instagram</option><option>YouTube</option><option>Facebook</option>
+          <option>Twitter/X</option><option>LinkedIn</option><option>Snapchat</option>
+          <option>WhatsApp</option><option>Telegram</option><option>Other</option>
+        </select>
+        <select class="filter-select" id="filter-status" onchange="renderTable()">
+          <option value="">All Status</option>
+          <option>Paid</option><option>Partial</option><option>Pending</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th><th>Client</th><th>Organization</th><th>Deal Date</th>
+                <th>Contact</th><th>Post Date</th><th>Platform</th>
+                <th>Deal Amt</th><th>Paid</th><th>Balance</th><th>Status</th>
+                <th>Videos (5)</th><th>Stories</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="deals-tbody"></tbody>
+          </table>
+        </div>
+        <div class="table-footer">
+          <span id="table-footer-info">0 deals</span>
+        </div>
+      </div>
+    </div>
+    <!-- MONTHLY -->
+    <div class="page" id="page-monthly">
+      <div class="section-header">
+        <h2>Monthly Revenue</h2>
+        <p>Track performance month by month</p>
+      </div>
+      <div class="monthly-grid" id="monthly-grid"></div>
+    </div>
+    <!-- MONEY DISTRIBUTION -->
+    <div class="page" id="page-money">
+      <div class="section-header" style="display:flex;align-items:flex-start;justify-content:space-between">
+        <div>
+          <h2>Money Distribution</h2>
+          <p>Track salaries paid and project/work expenses</p>
+        </div>
+        <button class="btn btn-teal" onclick="openExpenseModal()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Log Expense
+        </button>
+      </div>
+
+      <!-- Summary KPIs -->
+      <div class="kpi-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:20px">
+        <div class="kpi-card c-violet"><div class="kpi-label">Total Salary Paid</div><div class="kpi-value" id="mkpi-salary">₹0</div><div class="kpi-sub" id="mkpi-salary-sub">0 entries</div><div class="kpi-icon">💸</div></div>
+        <div class="kpi-card c-teal"><div class="kpi-label">Project Expenses</div><div class="kpi-value" id="mkpi-project">₹0</div><div class="kpi-sub" id="mkpi-project-sub">0 entries</div><div class="kpi-icon">🔧</div></div>
+        <div class="kpi-card c-gold"><div class="kpi-label">Other Spends</div><div class="kpi-value" id="mkpi-other">₹0</div><div class="kpi-sub" id="mkpi-other-sub">0 entries</div><div class="kpi-icon">📦</div></div>
+        <div class="kpi-card c-red"><div class="kpi-label">Total Distributed</div><div class="kpi-value" id="mkpi-total">₹0</div><div class="kpi-sub">all categories</div><div class="kpi-icon">📊</div></div>
+      </div>
+
+      <!-- Per-person salary cards -->
+      <div class="money-panel" style="margin-bottom:20px">
+        <div class="money-panel-header">
+          <h3><span class="money-panel-icon mpi-salary">💸</span> Salary Summary — Per Person</h3>
+        </div>
+        <div class="salary-person-grid">
+          <div class="salary-person-card spc-vishal">
+            <div class="spc-avatar av-vishal">V</div>
+            <div class="spc-name">Vishal</div>
+            <div class="spc-role">Team Member</div>
+            <div class="spc-total" id="sp-vishal">₹0</div>
+            <div class="spc-total-label">total paid</div>
+            <button class="spc-btn" onclick="openSalaryHistory('Vishal')">View History →</button>
+          </div>
+          <div class="salary-person-card spc-sarvjeet">
+            <div class="spc-avatar av-sarvjeet">S</div>
+            <div class="spc-name">Sarvjeet</div>
+            <div class="spc-role">Team Member</div>
+            <div class="spc-total" id="sp-sarvjeet">₹0</div>
+            <div class="spc-total-label">total paid</div>
+            <button class="spc-btn" onclick="openSalaryHistory('Sarvjeet')">View History →</button>
+          </div>
+          <div class="salary-person-card spc-abid">
+            <div class="spc-avatar av-abid">A</div>
+            <div class="spc-name">Abid</div>
+            <div class="spc-role">Team Member</div>
+            <div class="spc-total" id="sp-abid">₹0</div>
+            <div class="spc-total-label">total paid</div>
+            <button class="spc-btn" onclick="openSalaryHistory('Abid')">View History →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Expense Log Table -->
+      <div class="money-panel">
+        <div class="money-panel-header">
+          <h3><span class="money-panel-icon mpi-project">📋</span> All Expense Entries</h3>
+          <div style="display:flex;gap:8px;align-items:center">
+            <select class="filter-select" id="exp-filter-cat" onchange="renderExpenses()" style="font-size:12px;padding:6px 24px 6px 10px">
+              <option value="">All Categories</option>
+              <option value="Salary">Salary</option>
+              <option value="Project Work">Project Work</option>
+              <option value="Office">Office</option>
+              <option value="Travel">Travel</option>
+              <option value="Other">Other</option>
+            </select>
+            <select class="filter-select" id="exp-filter-person" onchange="renderExpenses()" style="font-size:12px;padding:6px 24px 6px 10px">
+              <option value="">All Persons</option>
+              <option value="Vishal">Vishal</option>
+              <option value="Sarvjeet">Sarvjeet</option>
+              <option value="Abid">Abid</option>
+              <option value="N/A">N/A (General)</option>
+            </select>
+          </div>
+        </div>
+        <div class="expense-table-wrap">
+          <table class="expense-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Date</th>
+                <th>Category</th>
+                <th>Person / To</th>
+                <th>Amount</th>
+                <th>Purpose / Note</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="expense-tbody"></tbody>
+          </table>
+        </div>
+        <div class="table-footer">
+          <span id="expense-footer-info">0 entries</span>
+        </div>
+      </div>
+    </div>
+    <!-- CURRENT BALANCE -->
+    <div class="page" id="page-balance">
+      <div class="section-header">
+        <h2>Current Balance</h2>
+        <p>Net position — what's left after collections and all expenses</p>
+      </div>
+
+      <!-- Hero balance card -->
+      <div style="background:var(--ink);border-radius:18px;padding:30px 32px;margin-bottom:20px;position:relative;overflow:hidden">
+        <div style="position:absolute;right:-20px;top:-20px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.03)"></div>
+        <div style="position:absolute;right:40px;bottom:-30px;width:100px;height:100px;border-radius:50%;background:rgba(255,255,255,.03)"></div>
+        <div style="font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.35);margin-bottom:10px">Net Current Balance</div>
+        <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:46px;letter-spacing:-2px;color:#fff" id="bal-hero">₹0</div>
+        <div style="font-size:13px;color:rgba(255,255,255,.4);margin-top:8px" id="bal-hero-sub">Collected — Total Distributed</div>
+        <div style="margin-top:20px;display:flex;gap:10px;flex-wrap:wrap">
+          <div style="background:rgba(255,255,255,.07);border-radius:10px;padding:12px 18px">
+            <div style="font-size:10px;color:rgba(255,255,255,.35);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px">Total Collected</div>
+            <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:18px;color:#4ade80" id="bal-collected">₹0</div>
+          </div>
+          <div style="background:rgba(255,255,255,.07);border-radius:10px;padding:12px 18px">
+            <div style="font-size:10px;color:rgba(255,255,255,.35);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px">Total Distributed</div>
+            <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:18px;color:#f87171" id="bal-distributed">₹0</div>
+          </div>
+          <div style="background:rgba(255,255,255,.07);border-radius:10px;padding:12px 18px">
+            <div style="font-size:10px;color:rgba(255,255,255,.35);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px">Still Receivable</div>
+            <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:18px;color:#facc15" id="bal-receivable">₹0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Breakdown row -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px">
+        <!-- Income side -->
+        <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden">
+          <div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px">
+            <div style="width:28px;height:28px;background:#dcfce7;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px">💚</div>
+            <span style="font-family:'Syne',sans-serif;font-weight:700;font-size:13px">Money In (Collections)</span>
+          </div>
+          <div style="padding:16px 20px;display:flex;flex-direction:column;gap:10px">
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px;background:var(--paper);border-radius:9px">
+              <span style="font-size:12px;color:var(--muted)">Total Deals Value</span>
+              <span style="font-family:'Syne',sans-serif;font-weight:700;font-size:13px" id="bb-deal-total">₹0</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px;background:#f0fdf4;border-radius:9px;border:1px solid #bbf7d0">
+              <span style="font-size:12px;color:#15803d;font-weight:600">✅ Amount Collected</span>
+              <span style="font-family:'Syne',sans-serif;font-weight:700;font-size:13px;color:#15803d" id="bb-collected">₹0</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px;background:#fef9c3;border-radius:9px;border:1px solid #fde68a">
+              <span style="font-size:12px;color:#92400e;font-weight:600">⏳ Still to Receive</span>
+              <span style="font-family:'Syne',sans-serif;font-weight:700;font-size:13px;color:#92400e" id="bb-pending-recv">₹0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Expense side -->
+        <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden">
+          <div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px">
+            <div style="width:28px;height:28px;background:#fee2e2;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px">🔴</div>
+            <span style="font-family:'Syne',sans-serif;font-weight:700;font-size:13px">Money Out (Distributed)</span>
+          </div>
+          <div style="padding:16px 20px;display:flex;flex-direction:column;gap:10px">
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px;background:#ede9fe;border-radius:9px;border:1px solid #ddd6fe">
+              <span style="font-size:12px;color:#5b21b6;font-weight:600">💸 Salaries Paid</span>
+              <span style="font-family:'Syne',sans-serif;font-weight:700;font-size:13px;color:#5b21b6" id="bb-salary">₹0</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px;background:#ccfbf1;border-radius:9px;border:1px solid #99f6e4">
+              <span style="font-size:12px;color:#065f46;font-weight:600">🔧 Project Work</span>
+              <span style="font-family:'Syne',sans-serif;font-weight:700;font-size:13px;color:#065f46" id="bb-project">₹0</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px;background:var(--paper);border-radius:9px">
+              <span style="font-size:12px;color:var(--muted)">📦 Other Expenses</span>
+              <span style="font-family:'Syne',sans-serif;font-weight:700;font-size:13px" id="bb-other-exp">₹0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Per-person balance -->
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:20px">
+        <div style="padding:16px 20px;border-bottom:1px solid var(--border)">
+          <span style="font-family:'Syne',sans-serif;font-weight:700;font-size:13px">Team — Salary Paid vs Pending</span>
+          <p style="font-size:11px;color:var(--muted);margin-top:3px">Based on entries in Money Distribution</p>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0">
+          <div style="padding:20px;border-right:1px solid var(--border);text-align:center">
+            <div style="width:38px;height:38px;border-radius:50%;background:#7c3aed;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:15px;color:#fff;margin:0 auto 8px">V</div>
+            <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:12px;margin-bottom:2px">Vishal</div>
+            <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:20px;color:#7c3aed" id="bb-p-vishal">₹0</div>
+            <div style="font-size:10px;color:var(--muted);margin-top:3px">salary paid</div>
+          </div>
+          <div style="padding:20px;border-right:1px solid var(--border);text-align:center">
+            <div style="width:38px;height:38px;border-radius:50%;background:#e8400c;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:15px;color:#fff;margin:0 auto 8px">S</div>
+            <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:12px;margin-bottom:2px">Sarvjeet</div>
+            <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:20px;color:#e8400c" id="bb-p-sarvjeet">₹0</div>
+            <div style="font-size:10px;color:var(--muted);margin-top:3px">salary paid</div>
+          </div>
+          <div style="padding:20px;text-align:center">
+            <div style="width:38px;height:38px;border-radius:50%;background:#0d9488;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:15px;color:#fff;margin:0 auto 8px">A</div>
+            <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:12px;margin-bottom:2px">Abid</div>
+            <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:20px;color:#0d9488" id="bb-p-abid">₹0</div>
+            <div style="font-size:10px;color:var(--muted);margin-top:3px">salary paid</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Visual balance bar -->
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px">
+        <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:13px;margin-bottom:16px">Balance Breakdown — Visual</div>
+        <div id="bal-bar-wrap" style="display:flex;flex-direction:column;gap:12px"></div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- ADD/EDIT DEAL MODAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modal-title">Add New Deal</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-section">
+        <div class="form-section-title">Basic Information</div>
+        <div class="form-grid">
+          <div class="form-group"><label>Client Name *</label><input type="text" id="f-name" placeholder="e.g. Rahul Sharma"></div>
+          <div class="form-group"><label>Organization *</label><input type="text" id="f-org" placeholder="e.g. TechStart Bihar"></div>
+          <div class="form-group"><label>Deal Date *</label><input type="date" id="f-deal-date"></div>
+          <div class="form-group"><label>Contact Number</label><input type="tel" id="f-contact" placeholder="10-digit mobile"></div>
+          <div class="form-group"><label>Video Post Date</label><input type="date" id="f-post-date"></div>
+          <div class="form-group">
+            <label>Platform *</label>
+            <select id="f-platform" onchange="onPlatformChange()">
+              <option value="">Select Platform</option>
+              <option value="All 4 (FB+IG+YT+TW)">🌐 All 4 Platforms (FB + IG + YT + TW)</option>
+              <option value="Instagram">📸 Instagram</option>
+              <option value="YouTube">▶️ YouTube</option>
+              <option value="Facebook">👥 Facebook</option>
+              <option value="Twitter/X">🐦 Twitter/X</option>
+              <option value="LinkedIn">💼 LinkedIn</option>
+              <option value="Snapchat">👻 Snapchat</option>
+              <option value="WhatsApp">💬 WhatsApp</option>
+              <option value="Telegram">✈️ Telegram</option>
+              <option value="Other">🌐 Other</option>
+            </select>
+            <div class="all4-notice" id="all4-notice">
+              <strong>📢 All 4 Platforms Selected</strong> — This deal will be posted on all four major platforms:
+              <div class="all4-chips">
+                <span class="all4-chip" style="background:#fce7f3;color:#be185d">📸 Instagram</span>
+                <span class="all4-chip" style="background:#fee2e2;color:#b91c1c">▶️ YouTube</span>
+                <span class="all4-chip" style="background:#dbeafe;color:#1d4ed8">👥 Facebook</span>
+                <span class="all4-chip" style="background:#e0f2fe;color:#0369a1">🐦 Twitter/X</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="form-section">
+        <div class="form-section-title">Payment Details</div>
+        <div class="form-grid cols-3">
+          <div class="form-group"><label>Deal Amount (₹) *</label><input type="number" id="f-deal-amt" placeholder="0" min="0" oninput="autoStatus()"></div>
+          <div class="form-group"><label>Amount Paid (₹)</label><input type="number" id="f-paid" placeholder="0" min="0" oninput="autoStatus()"></div>
+          <div class="form-group"><label>Payment Status</label>
+            <select id="f-status">
+              <option value="Pending">Pending</option>
+              <option value="Partial">Partial</option>
+              <option value="Paid">Paid</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="form-section">
+        <div class="form-section-title">Video Links (up to 5)</div>
+        <div class="video-links-grid">
+          <div class="vl-input-wrap"><span class="vl-num">1</span><input type="url" id="vl-1" placeholder="Video Link 1"></div>
+          <div class="vl-input-wrap"><span class="vl-num">2</span><input type="url" id="vl-2" placeholder="Video Link 2"></div>
+          <div class="vl-input-wrap"><span class="vl-num">3</span><input type="url" id="vl-3" placeholder="Video Link 3"></div>
+          <div class="vl-input-wrap"><span class="vl-num">4</span><input type="url" id="vl-4" placeholder="Video Link 4"></div>
+          <div class="vl-input-wrap" style="grid-column:1/-1"><span class="vl-num">5</span><input type="url" id="vl-5" placeholder="Video Link 5"></div>
+        </div>
+      </div>
+      <div class="form-section">
+        <div class="form-section-title">Story / Screenshot Proof</div>
+        <div class="story-upload-grid">
+          <div>
+            <div class="story-label">Story 1 <span class="story-badge">Proof</span></div>
+            <div class="story-upload-box" id="su-box-1">
+              <input type="file" accept="image/*" id="su-1" onchange="handleStory(1,this)">
+              <button class="story-remove" id="su-rm-1" onclick="removeStory(1,event)">✕</button>
+              <img class="story-preview" id="su-prev-1" alt="Story 1">
+              <div class="story-placeholder" id="su-ph-1">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21,15 16,10 5,21"/></svg>
+                <span>Click to upload Story 1</span>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="story-label">Story 2 <span class="story-badge">Proof</span></div>
+            <div class="story-upload-box" id="su-box-2">
+              <input type="file" accept="image/*" id="su-2" onchange="handleStory(2,this)">
+              <button class="story-remove" id="su-rm-2" onclick="removeStory(2,event)">✕</button>
+              <img class="story-preview" id="su-prev-2" alt="Story 2">
+              <div class="story-placeholder" id="su-ph-2">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21,15 16,10 5,21"/></svg>
+                <span>Click to upload Story 2</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="form-section" style="margin-bottom:0">
+        <div class="form-section-title">Notes</div>
+        <div class="form-grid full">
+          <div class="form-group"><label>Remarks</label><textarea id="f-remarks" placeholder="Any notes about this deal…"></textarea></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveDeal()">Save Deal</button>
+    </div>
+  </div>
+</div>
+
+<!-- EXPENSE MODAL -->
+<div class="modal-overlay" id="expense-modal-overlay" onclick="closeExpenseModalOutside(event)">
+  <div class="modal distrib-modal">
+    <div class="modal-header">
+      <h3 id="expense-modal-title">Log Expense / Distribution</h3>
+      <button class="modal-close" onclick="closeExpenseModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-section">
+        <div class="form-section-title">Expense Details</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Date *</label>
+            <input type="date" id="ef-date">
+          </div>
+          <div class="form-group">
+            <label>Category *</label>
+            <select id="ef-category" onchange="onExpCatChange()">
+              <option value="">Select Category</option>
+              <option value="Salary">💸 Salary (Team Payment)</option>
+              <option value="Project Work">🔧 Project Work</option>
+              <option value="Office">🏢 Office Expense</option>
+              <option value="Travel">✈️ Travel</option>
+              <option value="Other">📦 Other</option>
+            </select>
+          </div>
+          <div class="form-group" id="ef-person-wrap">
+            <label>Person / Paid To</label>
+            <select id="ef-person">
+              <option value="N/A">N/A (General)</option>
+              <option value="Vishal">Vishal</option>
+              <option value="Sarvjeet">Sarvjeet</option>
+              <option value="Abid">Abid</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Amount (₹) *</label>
+            <input type="number" id="ef-amount" placeholder="0" min="0">
+          </div>
+          <div class="form-group" style="grid-column:1/-1">
+            <label>Purpose / Description *</label>
+            <textarea id="ef-purpose" placeholder="e.g. March salary, Freelancer payment for video editing, Travel to Patna for shoot…" style="min-height:60px"></textarea>
+          </div>
+        </div>
+      </div>
+      <!-- Salary quick tip -->
+      <div id="salary-tip" style="display:none;background:#f5f0ff;border:1.5px solid #ddd6fe;border-radius:10px;padding:12px 14px;font-size:12px;color:#4c1d95;line-height:1.7;margin-top:-8px">
+        <strong>💡 Salary Mode</strong> — Select the person (Vishal / Sarvjeet / Abid) and enter the salary amount. It will be counted in that person's total salary history.
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeExpenseModal()">Cancel</button>
+      <button class="btn btn-teal" onclick="saveExpense()">Save Entry</button>
+    </div>
+  </div>
+</div>
+
+<!-- SALARY HISTORY MODAL -->
+<div class="modal-overlay" id="salary-history-overlay" onclick="closeSalaryHistoryOutside(event)">
+  <div class="modal distrib-modal">
+    <div class="modal-header">
+      <h3 id="sh-modal-title">Salary History</h3>
+      <button class="modal-close" onclick="closeSalaryHistory()">✕</button>
+    </div>
+    <div class="modal-body" style="padding-bottom:8px">
+      <div style="display:flex;gap:14px;padding:0 0 16px">
+        <div style="background:#f5f0ff;border-radius:10px;padding:14px 20px;flex:1;text-align:center">
+          <div style="font-size:10px;color:#6d28d9;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px">Total Paid</div>
+          <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:22px;color:#4c1d95" id="sh-total">₹0</div>
+        </div>
+        <div style="background:#f0fdf4;border-radius:10px;padding:14px 20px;flex:1;text-align:center">
+          <div style="font-size:10px;color:#15803d;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px">Entries</div>
+          <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:22px;color:#14532d" id="sh-count">0</div>
+        </div>
+      </div>
+    </div>
+    <div class="salary-history-list" id="sh-list"></div>
+    <div style="padding:12px 20px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end">
+      <button class="btn btn-ghost btn-sm" onclick="closeSalaryHistory()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- DETAIL PANEL -->
+<div class="detail-overlay" id="detail-overlay" onclick="closeDetailOutside(event)">
+  <div class="detail-panel">
+    <div class="detail-header">
+      <h3 id="dp-title">Deal Details</h3>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-ghost btn-sm" id="dp-edit-btn">Edit</button>
+        <button class="modal-close" onclick="closeDetail()">✕</button>
+      </div>
+    </div>
+    <div class="detail-body" id="dp-body"></div>
+  </div>
+</div>
+
+<!-- CONFIRM -->
+<div class="confirm-overlay" id="confirm-overlay">
+  <div class="confirm-box">
+    <h4 id="confirm-title">Delete Deal?</h4>
+    <p id="confirm-msg">This cannot be undone. The deal and all its data will be permanently removed.</p>
+    <div class="confirm-actions">
+      <button class="btn btn-ghost" onclick="closeConfirm()">Cancel</button>
+      <button class="btn btn-danger" id="confirm-ok-btn" onclick="confirmDelete()">Delete</button>
+    </div>
+  </div>
+</div>
+<div class="toast-container" id="toast-container"></div>
+
+<script>
+// ── DATA ──
+let deals = JSON.parse(localStorage.getItem('bb_v3_deals') || '[]');
+let expenses = JSON.parse(localStorage.getItem('bb_v3_expenses') || '[]');
+let editingId = null, deleteId = null, deleteType = null, editExpenseId = null;
+let viewSalaryPerson = null;
+
+function save() { localStorage.setItem('bb_v3_deals', JSON.stringify(deals)); }
+function saveExp() { localStorage.setItem('bb_v3_expenses', JSON.stringify(expenses)); }
+const fmt = n => (!n && n!==0) ? '—' : '₹'+Number(n).toLocaleString('en-IN');
+const fmtDate = d => { if(!d) return '—'; const dt=new Date(d+'T00:00:00'); return dt.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}); };
+
+// ── NAVIGATION ──
+const titles = { dashboard:'Dashboard — Overview', deals:'All Deals — Promotion Deals', monthly:'Monthly Revenue — Month by Month', money:'Money Distribution — Salaries & Expenses', balance:'Current Balance — Net Position' };
+function navigate(page) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  document.querySelector(`[data-page="${page}"]`).classList.add('active');
+  const t = titles[page].split(' — ');
+  document.getElementById('topbar-title').innerHTML = `${t[0]} <span>— ${t[1]}</span>`;
+  const addBtn = document.getElementById('topbar-add-btn');
+  if(page==='money'){
+    addBtn.className='btn btn-teal';
+    addBtn.innerHTML='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Log Expense';
+    addBtn.onclick=openExpenseModal;
+  } else if(page==='balance'){
+    addBtn.className='btn btn-ghost btn-sm';
+    addBtn.innerHTML='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg> Refresh';
+    addBtn.onclick=renderBalance;
+  } else {
+    addBtn.className='btn btn-primary';
+    addBtn.innerHTML='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Add Deal';
+    addBtn.onclick=()=>openModal();
+  }
+  if(page==='dashboard') renderDashboard();
+  if(page==='deals') renderTable();
+  if(page==='monthly') renderMonthly();
+  if(page==='money') renderMoney();
+  if(page==='balance') renderBalance();
+}
+
+// ── PLATFORM CONFIG ──
+const PT_CLASS = {Instagram:'pt-instagram',YouTube:'pt-youtube',Facebook:'pt-facebook','Twitter/X':'pt-twitter',LinkedIn:'pt-linkedin',Snapchat:'pt-snapchat',WhatsApp:'pt-whatsapp',Telegram:'pt-telegram','All 4 (FB+IG+YT+TW)':'pt-all4',Other:'pt-other'};
+const PT_ICON = {Instagram:'📸',YouTube:'▶️',Facebook:'👥','Twitter/X':'🐦',LinkedIn:'💼',Snapchat:'👻',WhatsApp:'💬',Telegram:'✈️','All 4 (FB+IG+YT+TW)':'🌐',Other:'🌐'};
+const PT_COLOR = {Instagram:'#be185d',YouTube:'#b91c1c',Facebook:'#1d4ed8','Twitter/X':'#0369a1',LinkedIn:'#1e40af',Snapchat:'#854d0e',WhatsApp:'#166534',Telegram:'#075985','All 4 (FB+IG+YT+TW)':'#e8400c',Other:'#374151'};
+
+// ── DASHBOARD ──
+function renderDashboard() {
+  const total = deals.reduce((s,d)=>s+(Number(d.dealAmt)||0),0);
+  const collected = deals.reduce((s,d)=>s+(Number(d.paid)||0),0);
+  const pending = total - collected;
+  const rate = total > 0 ? Math.round((collected/total)*100) : 0;
+  const paidC = deals.filter(d=>d.status==='Paid').length;
+  const pendC = deals.filter(d=>d.status==='Pending').length;
+  const partC = deals.filter(d=>d.status==='Partial').length;
+  document.getElementById('kpi-total').textContent = fmt(total);
+  document.getElementById('kpi-total-sub').textContent = `${deals.length} deal${deals.length!==1?'s':''}`;
+  document.getElementById('kpi-collected').textContent = fmt(collected);
+  document.getElementById('kpi-collected-sub').textContent = `${paidC} fully paid`;
+  document.getElementById('kpi-pending').textContent = fmt(pending);
+  document.getElementById('kpi-pending-sub').textContent = `${pendC} pending`;
+  document.getElementById('kpi-rate').textContent = rate+'%';
+  document.getElementById('nav-count').textContent = deals.length;
+  const pmap = {};
+  deals.forEach(d => {
+    if(!d.platform) return;
+    const plats = d.platform==='All 4 (FB+IG+YT+TW)' ? ['Facebook','Instagram','YouTube','Twitter/X'] : [d.platform];
+    plats.forEach(pl => { pmap[pl]=(pmap[pl]||0)+(Number(d.dealAmt)||0); });
+  });
+  const sorted = Object.entries(pmap).sort((a,b)=>b[1]-a[1]);
+  const maxV = sorted.length ? sorted[0][1] : 1;
+  document.getElementById('platform-chart').innerHTML = sorted.length
+    ? sorted.map(([pl,v])=>`<div class="bar-row"><div class="bar-label">${PT_ICON[pl]||'🌐'} ${pl}</div><div class="bar-track"><div class="bar-fill" style="width:${Math.round((v/maxV)*100)}%;background:${PT_COLOR[pl]||'#374151'}"></div></div><div class="bar-val" style="color:${PT_COLOR[pl]||'#374151'}">${fmt(v)}</div></div>`).join('')
+    : '<div style="color:var(--muted);font-size:13px;text-align:center;padding:20px 0">No deals yet — add your first deal!</div>';
+  const C=314;
+  const pA = deals.length?(paidC/deals.length)*C:0;
+  const paA = deals.length?(partC/deals.length)*C:0;
+  const peA = deals.length?(pendC/deals.length)*C:0;
+  document.getElementById('d-paid').setAttribute('stroke-dasharray',`${pA} ${C-pA}`);
+  document.getElementById('d-paid').setAttribute('stroke-dashoffset',C);
+  document.getElementById('d-partial').setAttribute('stroke-dasharray',`${paA} ${C-paA}`);
+  document.getElementById('d-partial').setAttribute('stroke-dashoffset',C-pA);
+  document.getElementById('d-pending').setAttribute('stroke-dasharray',`${peA} ${C-peA}`);
+  document.getElementById('d-pending').setAttribute('stroke-dashoffset',C-pA-paA);
+  document.getElementById('d-center').textContent = deals.length;
+  document.getElementById('leg-paid').textContent = paidC;
+  document.getElementById('leg-partial').textContent = partC;
+  document.getElementById('leg-pending').textContent = pendC;
+}
+
+// ── TABLE ──
+function renderTable() {
+  const q = document.getElementById('search-input').value.toLowerCase();
+  const fp = document.getElementById('filter-platform').value;
+  const fs = document.getElementById('filter-status').value;
+  let filtered = deals.filter(d => {
+    const match = !q || [d.name,d.org,d.contact,d.platform].some(v=>(v||'').toLowerCase().includes(q));
+    const platOk = !fp || d.platform===fp;
+    const statOk = !fs || d.status===fs;
+    return match && platOk && statOk;
+  });
+  const tbody = document.getElementById('deals-tbody');
+  if(!filtered.length) {
+    tbody.innerHTML = `<tr><td colspan="14"><div class="empty-state"><div class="emoji">📭</div><h3>No deals found</h3><p>Add your first deal or adjust filters.</p></div></td></tr>`;
+  } else {
+    tbody.innerHTML = filtered.map((d,i)=>{
+      const bal=(Number(d.dealAmt)||0)-(Number(d.paid)||0);
+      const sbCls=d.status==='Paid'?'sb-paid':d.status==='Partial'?'sb-partial':'sb-pending';
+      const sdCls=d.status==='Paid'?'sd-paid':d.status==='Partial'?'sd-partial':'sd-pending';
+      const ptCls=PT_CLASS[d.platform]||'pt-other';
+      const ptLbl=d.platform==='All 4 (FB+IG+YT+TW)'?'🌐 All 4':`${PT_ICON[d.platform]||'🌐'} ${d.platform||'—'}`;
+      const vls = [d.vl1,d.vl2,d.vl3,d.vl4,d.vl5].filter(Boolean);
+      const vlHtml = vls.length ? `<div class="video-links-cell">${vls.slice(0,3).map((v,vi)=>`<a class="vl-item" href="${v}" target="_blank" onclick="event.stopPropagation()">▶ Link ${vi+1}</a>`).join('')}${vls.length>3?`<span style="font-size:10px;color:var(--muted)">+${vls.length-3} more</span>`:''}</div>` : '<span style="color:var(--muted);font-size:11px">—</span>';
+      const s1=d.story1?`<img class="story-thumb" src="${d.story1}" title="Story 1">`:null;
+      const s2=d.story2?`<img class="story-thumb" src="${d.story2}" title="Story 2">`:null;
+      const storyHtml = (s1||s2) ? `<div class="story-thumbs">${s1||''} ${s2||''}</div>` : '<span style="color:var(--muted);font-size:11px">—</span>';
+      return `<tr onclick="openDetail('${d.id}')">
+        <td>${i+1}</td>
+        <td><div class="td-name">${d.name||'—'}</div></td>
+        <td><div class="td-org">${d.org||'—'}</div></td>
+        <td>${fmtDate(d.dealDate)}</td>
+        <td><div class="td-contact">${d.contact||'—'}</div></td>
+        <td>${fmtDate(d.postDate)}</td>
+        <td><span class="platform-tag ${ptCls}">${ptLbl}</span></td>
+        <td><div class="td-amount">${fmt(d.dealAmt)}</div></td>
+        <td><div class="td-amount g">${fmt(d.paid)}</div></td>
+        <td><div class="td-amount r">${fmt(bal)}</div></td>
+        <td><span class="status-badge ${sbCls}"><span class="sd ${sdCls}"></span>${d.status||'—'}</span></td>
+        <td>${vlHtml}</td>
+        <td>${storyHtml}</td>
+        <td onclick="event.stopPropagation()">
+          <div class="actions-cell">
+            <button class="action-btn" title="Edit" onclick="openModal('${d.id}')">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            </button>
+            <button class="action-btn" title="Delete" onclick="openConfirm('${d.id}','deal')">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+            </button>
+          </div>
+        </td>
+      </tr>`;
+    }).join('');
+  }
+  document.getElementById('table-footer-info').textContent = `${filtered.length} of ${deals.length} deal${deals.length!==1?'s':''}`;
+  document.getElementById('nav-count').textContent = deals.length;
+}
+
+// ── MONTHLY ──
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+function renderMonthly() {
+  const now=new Date(), yr=now.getFullYear();
+  document.getElementById('monthly-grid').innerHTML = MONTHS.map((m,mi)=>{
+    const md=deals.filter(d=>{if(!d.dealDate)return false;const dt=new Date(d.dealDate+'T00:00:00');return dt.getMonth()===mi&&dt.getFullYear()===yr;});
+    const tot=md.reduce((s,d)=>s+(Number(d.dealAmt)||0),0);
+    const coll=md.reduce((s,d)=>s+(Number(d.paid)||0),0);
+    const bal=tot-coll;
+    const pct=tot>0?Math.round((coll/tot)*100):0;
+    const isFut=mi>now.getMonth();
+    return `<div class="month-card" style="${isFut?'opacity:.45':''}">
+      <div class="month-name"><span>${m}</span><span style="font-size:10px;color:var(--muted);font-weight:400">${md.length} deal${md.length!==1?'s':''}</span></div>
+      <div class="month-stat"><span class="month-stat-label">Deal Value</span><span class="month-stat-val">${fmt(tot)}</span></div>
+      <div class="month-stat"><span class="month-stat-label">Collected</span><span class="month-stat-val" style="color:var(--green)">${fmt(coll)}</span></div>
+      <div class="month-stat"><span class="month-stat-label">Balance</span><span class="month-stat-val" style="color:var(--red)">${fmt(bal)}</span></div>
+      <div class="month-bar"><div class="month-bar-fill" style="width:${pct}%"></div></div>
+      <div class="month-pct">${pct}% collected</div>
+    </div>`;
+  }).join('');
+}
+
+// ── MONEY DISTRIBUTION ──
+function renderMoney() {
+  const salaryExp = expenses.filter(e=>e.category==='Salary');
+  const projectExp = expenses.filter(e=>e.category==='Project Work');
+  const otherExp = expenses.filter(e=>e.category!=='Salary'&&e.category!=='Project Work');
+  const totalAll = expenses.reduce((s,e)=>s+(Number(e.amount)||0),0);
+  const totalSalary = salaryExp.reduce((s,e)=>s+(Number(e.amount)||0),0);
+  const totalProject = projectExp.reduce((s,e)=>s+(Number(e.amount)||0),0);
+  const totalOther = otherExp.reduce((s,e)=>s+(Number(e.amount)||0),0);
+  document.getElementById('mkpi-salary').textContent = fmt(totalSalary);
+  document.getElementById('mkpi-salary-sub').textContent = `${salaryExp.length} entries`;
+  document.getElementById('mkpi-project').textContent = fmt(totalProject);
+  document.getElementById('mkpi-project-sub').textContent = `${projectExp.length} entries`;
+  document.getElementById('mkpi-other').textContent = fmt(totalOther);
+  document.getElementById('mkpi-other-sub').textContent = `${otherExp.length} entries`;
+  document.getElementById('mkpi-total').textContent = fmt(totalAll);
+  // Per-person salary
+  ['Vishal','Sarvjeet','Abid'].forEach(p=>{
+    const tot = expenses.filter(e=>e.person===p&&e.category==='Salary').reduce((s,e)=>s+(Number(e.amount)||0),0);
+    document.getElementById('sp-'+p.toLowerCase()).textContent = fmt(tot);
+  });
+  renderExpenses();
+}
+
+function renderExpenses() {
+  const fc = document.getElementById('exp-filter-cat').value;
+  const fp = document.getElementById('exp-filter-person').value;
+  let filtered = expenses.filter(e=>{
+    const catOk = !fc || e.category===fc;
+    const pOk = !fp || e.person===fp;
+    return catOk && pOk;
+  }).sort((a,b)=>new Date(b.date)-new Date(a.date));
+  const tbody = document.getElementById('expense-tbody');
+  if(!filtered.length){
+    tbody.innerHTML=`<tr><td colspan="7"><div class="empty-state"><div class="emoji">💰</div><h3>No entries yet</h3><p>Click "Log Expense" to record your first salary or expense.</p></div></td></tr>`;
+  } else {
+    const CAT_CLASS={Salary:'cat-salary','Project Work':'cat-project',Office:'cat-office',Travel:'cat-travel',Other:'cat-other'};
+    const PERSON_CLASS={Vishal:'person-vishal',Sarvjeet:'person-sarvjeet',Abid:'person-abid','N/A':'person-na'};
+    tbody.innerHTML = filtered.map((e,i)=>`<tr>
+      <td>${i+1}</td>
+      <td style="font-size:12px">${fmtDate(e.date)}</td>
+      <td><span class="cat-tag ${CAT_CLASS[e.category]||'cat-other'}">${e.category||'—'}</span></td>
+      <td><span class="person-tag ${PERSON_CLASS[e.person]||'person-na'}">${e.person||'N/A'}</span></td>
+      <td><div class="td-amount" style="color:var(--red)">${fmt(e.amount)}</div></td>
+      <td style="font-size:12px;max-width:220px">${e.purpose||'—'}</td>
+      <td>
+        <div class="actions-cell">
+          <button class="action-btn" title="Delete" onclick="openConfirm('${e.id}','expense')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+          </button>
+        </div>
+      </td>
+    </tr>`).join('');
+  }
+  document.getElementById('expense-footer-info').textContent = `${filtered.length} of ${expenses.length} entries`;
+}
+
+// ── SALARY HISTORY ──
+function openSalaryHistory(person) {
+  viewSalaryPerson = person;
+  const entries = expenses.filter(e=>e.person===person&&e.category==='Salary').sort((a,b)=>new Date(b.date)-new Date(a.date));
+  const total = entries.reduce((s,e)=>s+(Number(e.amount)||0),0);
+  document.getElementById('sh-modal-title').textContent = `${person} — Salary History`;
+  document.getElementById('sh-total').textContent = fmt(total);
+  document.getElementById('sh-count').textContent = entries.length;
+  const list = document.getElementById('sh-list');
+  if(!entries.length){
+    list.innerHTML=`<div style="text-align:center;padding:30px;color:var(--muted);font-size:13px">No salary entries for ${person} yet.</div>`;
+  } else {
+    list.innerHTML = entries.map(e=>`<div class="salary-history-item">
+      <div class="shi-left">
+        <div>
+          <div class="shi-amount">${fmt(e.amount)}</div>
+          <div class="shi-note">${e.purpose||'No description'}</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="shi-date">${fmtDate(e.date)}</div>
+        <button class="shi-del" onclick="deleteExpenseFromHistory('${e.id}')" title="Delete">✕</button>
+      </div>
+    </div>`).join('');
+  }
+  document.getElementById('salary-history-overlay').classList.add('open');
+}
+function closeSalaryHistory(){ document.getElementById('salary-history-overlay').classList.remove('open'); }
+function closeSalaryHistoryOutside(e){ if(e.target===document.getElementById('salary-history-overlay')) closeSalaryHistory(); }
+function deleteExpenseFromHistory(id){
+  expenses = expenses.filter(e=>e.id!==id);
+  saveExp();
+  if(viewSalaryPerson) openSalaryHistory(viewSalaryPerson);
+  renderMoney();
+  toast('Entry deleted','info');
+}
+
+// ── EXPENSE MODAL ──
+function onExpCatChange(){
+  const v = document.getElementById('ef-category').value;
+  document.getElementById('salary-tip').style.display = v==='Salary'?'block':'none';
+}
+function openExpenseModal(){
+  document.getElementById('ef-date').value = new Date().toISOString().split('T')[0];
+  document.getElementById('ef-category').value = '';
+  document.getElementById('ef-person').value = 'N/A';
+  document.getElementById('ef-amount').value = '';
+  document.getElementById('ef-purpose').value = '';
+  document.getElementById('salary-tip').style.display = 'none';
+  document.getElementById('expense-modal-overlay').classList.add('open');
+}
+function closeExpenseModal(){ document.getElementById('expense-modal-overlay').classList.remove('open'); }
+function closeExpenseModalOutside(e){ if(e.target===document.getElementById('expense-modal-overlay')) closeExpenseModal(); }
+function saveExpense(){
+  const date = document.getElementById('ef-date').value;
+  const category = document.getElementById('ef-category').value;
+  const person = document.getElementById('ef-person').value;
+  const amount = document.getElementById('ef-amount').value;
+  const purpose = document.getElementById('ef-purpose').value.trim();
+  if(!date){toast('Date is required','error');return;}
+  if(!category){toast('Category is required','error');return;}
+  if(!amount||Number(amount)<=0){toast('Valid amount is required','error');return;}
+  if(!purpose){toast('Purpose / description is required','error');return;}
+  const entry = {
+    id: Date.now().toString(),
+    date, category, person: person||'N/A',
+    amount: Number(amount), purpose,
+    createdAt: Date.now()
+  };
+  expenses.push(entry);
+  saveExp();
+  closeExpenseModal();
+  renderMoney();
+  if(document.getElementById('page-balance').classList.contains('active')) renderBalance();
+  toast('Expense logged!','success');
+}
+
+// ── PLATFORM CHANGE (deal modal) ──
+function onPlatformChange() {
+  const v = document.getElementById('f-platform').value;
+  document.getElementById('all4-notice').style.display = v==='All 4 (FB+IG+YT+TW)' ? 'block' : 'none';
+}
+
+// ── AUTO STATUS ──
+function autoStatus() {
+  const amt=Number(document.getElementById('f-deal-amt').value)||0;
+  const paid=Number(document.getElementById('f-paid').value)||0;
+  document.getElementById('f-status').value = paid===0?'Pending':paid>=amt&&amt>0?'Paid':'Partial';
+}
+
+// ── STORY UPLOAD ──
+let storyTemp = {1:null,2:null};
+function handleStory(n,input) {
+  if(!input.files[0]) return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    storyTemp[n]=e.target.result;
+    document.getElementById(`su-prev-${n}`).src=e.target.result;
+    document.getElementById(`su-prev-${n}`).style.display='block';
+    document.getElementById(`su-ph-${n}`).style.display='none';
+    document.getElementById(`su-rm-${n}`).style.display='flex';
+    document.getElementById(`su-box-${n}`).classList.add('has-img');
+  };
+  reader.readAsDataURL(input.files[0]);
+}
+function removeStory(n,e){
+  e.stopPropagation();e.preventDefault();
+  storyTemp[n]=null;
+  document.getElementById(`su-prev-${n}`).style.display='none';
+  document.getElementById(`su-prev-${n}`).src='';
+  document.getElementById(`su-ph-${n}`).style.display='flex';
+  document.getElementById(`su-rm-${n}`).style.display='none';
+  document.getElementById(`su-box-${n}`).classList.remove('has-img');
+  document.getElementById(`su-${n}`).value='';
+}
+
+// ── DEAL MODAL ──
+function openModal(id){
+  editingId=id||null;
+  const d=id?deals.find(x=>x.id===id):null;
+  document.getElementById('modal-title').textContent=d?'Edit Deal':'Add New Deal';
+  document.getElementById('f-name').value=d?.name||'';
+  document.getElementById('f-org').value=d?.org||'';
+  document.getElementById('f-deal-date').value=d?.dealDate||'';
+  document.getElementById('f-contact').value=d?.contact||'';
+  document.getElementById('f-post-date').value=d?.postDate||'';
+  document.getElementById('f-platform').value=d?.platform||'';
+  document.getElementById('f-deal-amt').value=d?.dealAmt||'';
+  document.getElementById('f-paid').value=d?.paid||'';
+  document.getElementById('f-status').value=d?.status||'Pending';
+  document.getElementById('f-remarks').value=d?.remarks||'';
+  [1,2,3,4,5].forEach(n=>{document.getElementById(`vl-${n}`).value=d?.[`vl${n}`]||'';});
+  storyTemp={1:d?.story1||null,2:d?.story2||null};
+  [1,2].forEach(n=>{
+    const img=storyTemp[n];
+    document.getElementById(`su-prev-${n}`).src=img||'';
+    document.getElementById(`su-prev-${n}`).style.display=img?'block':'none';
+    document.getElementById(`su-ph-${n}`).style.display=img?'none':'flex';
+    document.getElementById(`su-rm-${n}`).style.display=img?'flex':'none';
+    document.getElementById(`su-box-${n}`).classList.toggle('has-img',!!img);
+    document.getElementById(`su-${n}`).value='';
+  });
+  document.getElementById('all4-notice').style.display=d?.platform==='All 4 (FB+IG+YT+TW)'?'block':'none';
+  document.getElementById('modal-overlay').classList.add('open');
+}
+function closeModal(){document.getElementById('modal-overlay').classList.remove('open');editingId=null;}
+function closeModalOutside(e){if(e.target===document.getElementById('modal-overlay'))closeModal();}
+function saveDeal(){
+  const name=document.getElementById('f-name').value.trim();
+  const dealDate=document.getElementById('f-deal-date').value;
+  const dealAmt=document.getElementById('f-deal-amt').value;
+  if(!name){toast('Client name is required','error');return;}
+  if(!dealDate){toast('Deal date is required','error');return;}
+  if(!dealAmt){toast('Deal amount is required','error');return;}
+  const deal={
+    id:editingId||Date.now().toString(),
+    name,org:document.getElementById('f-org').value.trim(),
+    dealDate,contact:document.getElementById('f-contact').value.trim(),
+    postDate:document.getElementById('f-post-date').value,
+    platform:document.getElementById('f-platform').value,
+    dealAmt:Number(dealAmt),paid:Number(document.getElementById('f-paid').value)||0,
+    status:document.getElementById('f-status').value,
+    remarks:document.getElementById('f-remarks').value.trim(),
+    vl1:document.getElementById('vl-1').value.trim(),
+    vl2:document.getElementById('vl-2').value.trim(),
+    vl3:document.getElementById('vl-3').value.trim(),
+    vl4:document.getElementById('vl-4').value.trim(),
+    vl5:document.getElementById('vl-5').value.trim(),
+    story1:storyTemp[1],story2:storyTemp[2],
+    createdAt:editingId?(deals.find(d=>d.id===editingId)?.createdAt||Date.now()):Date.now()
+  };
+  if(editingId){const idx=deals.findIndex(d=>d.id===editingId);deals[idx]=deal;toast('Deal updated!','success');}
+  else{deals.push(deal);toast('Deal added!','success');}
+  save();closeModal();renderDashboard();renderTable();
+  if(document.getElementById('page-balance').classList.contains('active')) renderBalance();
+}
+
+// ── DETAIL PANEL ──
+function openDetail(id){
+  const d=deals.find(x=>x.id===id);
+  if(!d) return;
+  document.getElementById('dp-title').textContent=d.name||'Deal Details';
+  document.getElementById('dp-edit-btn').onclick=()=>{closeDetail();openModal(id);};
+  const bal=(Number(d.dealAmt)||0)-(Number(d.paid)||0);
+  const sbCls=d.status==='Paid'?'sb-paid':d.status==='Partial'?'sb-partial':'sb-pending';
+  const vls=[d.vl1,d.vl2,d.vl3,d.vl4,d.vl5];
+  const vlHtml=vls.map((v,i)=>v?`<div class="detail-video-link"><span class="detail-video-num">${i+1}</span><a href="${v}" target="_blank">${v}</a></div>`:'').join('');
+  const storyHtml=`<div class="detail-stories">
+    <div class="detail-story">
+      <div class="detail-story-label">Story 1${d.story1?` <button onclick="downloadStory('${d.id}',1)" style="margin-left:6px;background:#e8400c;color:#fff;border:none;border-radius:5px;padding:2px 8px;font-size:9px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif">⬇ Download</button>`:''}</div>
+      ${d.story1?`<img src="${d.story1}" alt="Story 1" style="cursor:pointer" onclick="downloadStory('${d.id}',1)">`:'<div class="detail-story-empty">No image</div>'}
+    </div>
+    <div class="detail-story">
+      <div class="detail-story-label">Story 2${d.story2?` <button onclick="downloadStory('${d.id}',2)" style="margin-left:6px;background:#e8400c;color:#fff;border:none;border-radius:5px;padding:2px 8px;font-size:9px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif">⬇ Download</button>`:''}</div>
+      ${d.story2?`<img src="${d.story2}" alt="Story 2" style="cursor:pointer" onclick="downloadStory('${d.id}',2)">`:'<div class="detail-story-empty">No image</div>'}
+    </div>
+  </div>`;
+  document.getElementById('dp-body').innerHTML=`
+    <div class="detail-section">
+      <div class="detail-section-title">Client Info</div>
+      <div class="detail-row"><span class="detail-row-label">Client Name</span><span class="detail-row-val">${d.name||'—'}</span></div>
+      <div class="detail-row"><span class="detail-row-label">Organization</span><span class="detail-row-val">${d.org||'—'}</span></div>
+      <div class="detail-row"><span class="detail-row-label">Contact</span><span class="detail-row-val">${d.contact||'—'}</span></div>
+      <div class="detail-row"><span class="detail-row-label">Deal Date</span><span class="detail-row-val">${fmtDate(d.dealDate)}</span></div>
+      <div class="detail-row"><span class="detail-row-label">Post Date</span><span class="detail-row-val">${fmtDate(d.postDate)}</span></div>
+      <div class="detail-row"><span class="detail-row-label">Platform</span><span class="detail-row-val"><span class="platform-tag ${PT_CLASS[d.platform]||'pt-other'}">${PT_ICON[d.platform]||'🌐'} ${d.platform||'—'}</span></span></div>
+    </div>
+    <div class="detail-section">
+      <div class="detail-section-title">Payment</div>
+      <div class="detail-row"><span class="detail-row-label">Deal Amount</span><span class="detail-row-val" style="font-family:Syne,sans-serif;font-weight:700">${fmt(d.dealAmt)}</span></div>
+      <div class="detail-row"><span class="detail-row-label">Amount Paid</span><span class="detail-row-val" style="color:var(--green);font-family:Syne,sans-serif;font-weight:700">${fmt(d.paid)}</span></div>
+      <div class="detail-row"><span class="detail-row-label">Balance</span><span class="detail-row-val" style="color:var(--red);font-family:Syne,sans-serif;font-weight:700">${fmt(bal)}</span></div>
+      <div class="detail-row"><span class="detail-row-label">Status</span><span class="detail-row-val"><span class="status-badge ${sbCls}">${d.status}</span></span></div>
+    </div>
+    <div class="detail-section">
+      <div class="detail-section-title">Video Links</div>
+      <div class="detail-videos">${vlHtml||'<span style="color:var(--muted);font-size:13px">No video links added</span>'}</div>
+    </div>
+    <div class="detail-section">
+      <div class="detail-section-title">Story / Proof Photos</div>
+      ${storyHtml}
+    </div>
+    ${d.remarks?`<div class="detail-section"><div class="detail-section-title">Remarks</div><p style="font-size:13px;line-height:1.6">${d.remarks}</p></div>`:''}
+  `;
+  document.getElementById('detail-overlay').classList.add('open');
+}
+function closeDetail(){document.getElementById('detail-overlay').classList.remove('open');}
+function closeDetailOutside(e){if(e.target===document.getElementById('detail-overlay'))closeDetail();}
+
+// ── DELETE ──
+function openConfirm(id,type){
+  deleteId=id; deleteType=type;
+  const isExp=type==='expense';
+  document.getElementById('confirm-title').textContent=isExp?'Delete Entry?':'Delete Deal?';
+  document.getElementById('confirm-msg').textContent=isExp?'This expense entry will be permanently removed.':'This cannot be undone. The deal and all its data will be permanently removed.';
+  document.getElementById('confirm-overlay').classList.add('open');
+}
+function closeConfirm(){deleteId=null;deleteType=null;document.getElementById('confirm-overlay').classList.remove('open');}
+function confirmDelete(){
+  if(deleteType==='expense'){
+    expenses=expenses.filter(e=>e.id!==deleteId);
+    saveExp(); renderMoney(); toast('Entry deleted','info');
+  } else {
+    deals=deals.filter(d=>d.id!==deleteId);
+    save(); closeDetail(); renderDashboard(); renderTable(); toast('Deal deleted','info');
+  }
+  closeConfirm();
+}
+
+// ── EXPORT CSV ──
+function exportCSV(){
+  if(!deals.length){toast('No deals to export','error');return;}
+  const headers=['S.No','Client Name','Organization','Deal Date','Contact','Post Date','Platform','Deal Amount','Amount Paid','Balance','Status','Video 1','Video 2','Video 3','Video 4','Video 5','Remarks'];
+  const rows=deals.map((d,i)=>[
+    i+1,d.name,d.org,d.dealDate,d.contact,d.postDate,d.platform,
+    d.dealAmt,d.paid,(d.dealAmt||0)-(d.paid||0),d.status,
+    d.vl1,d.vl2,d.vl3,d.vl4,d.vl5,d.remarks
+  ].map(v=>`"${(v||'').toString().replace(/"/g,'""')}"`).join(','));
+  const csv=[headers.join(','),...rows].join('\n');
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,'+encodeURIComponent('\uFEFF'+csv);
+  a.download='BadalTa_Bihar_Deals.csv';
+  a.click();
+  toast('CSV exported!','success');
+}
+
+// ── TOAST ──
+function toast(msg,type='info'){
+  const icons={success:'✓',error:'✕',info:'i'};
+  const el=document.createElement('div');
+  el.className=`toast ${type}`;
+  el.innerHTML=`<span class="toast-icon">${icons[type]||'i'}</span>${msg}`;
+  document.getElementById('toast-container').appendChild(el);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('show')));
+  setTimeout(()=>{el.classList.remove('show');setTimeout(()=>el.remove(),400);},3000);
+}
+
+// ── CURRENT BALANCE ──
+function renderBalance(){
+  const totalDeal = deals.reduce((s,d)=>s+(Number(d.dealAmt)||0),0);
+  const collected = deals.reduce((s,d)=>s+(Number(d.paid)||0),0);
+  const stillReceivable = totalDeal - collected;
+  const totalDistributed = expenses.reduce((s,e)=>s+(Number(e.amount)||0),0);
+  const netBalance = collected - totalDistributed;
+
+  const salaryTotal = expenses.filter(e=>e.category==='Salary').reduce((s,e)=>s+(Number(e.amount)||0),0);
+  const projectTotal = expenses.filter(e=>e.category==='Project Work').reduce((s,e)=>s+(Number(e.amount)||0),0);
+  const otherExpTotal = expenses.filter(e=>e.category!=='Salary'&&e.category!=='Project Work').reduce((s,e)=>s+(Number(e.amount)||0),0);
+
+  // Hero
+  const heroEl = document.getElementById('bal-hero');
+  heroEl.textContent = fmt(netBalance);
+  heroEl.style.color = netBalance>=0 ? '#4ade80' : '#f87171';
+  document.getElementById('bal-hero-sub').textContent = netBalance>=0
+    ? `You are ₹${Math.abs(netBalance).toLocaleString('en-IN')} in the green ✅`
+    : `⚠️ Distributed more than collected by ₹${Math.abs(netBalance).toLocaleString('en-IN')}`;
+  document.getElementById('bal-collected').textContent = fmt(collected);
+  document.getElementById('bal-distributed').textContent = fmt(totalDistributed);
+  document.getElementById('bal-receivable').textContent = fmt(stillReceivable);
+
+  // Breakdown
+  document.getElementById('bb-deal-total').textContent = fmt(totalDeal);
+  document.getElementById('bb-collected').textContent = fmt(collected);
+  document.getElementById('bb-pending-recv').textContent = fmt(stillReceivable);
+  document.getElementById('bb-salary').textContent = fmt(salaryTotal);
+  document.getElementById('bb-project').textContent = fmt(projectTotal);
+  document.getElementById('bb-other-exp').textContent = fmt(otherExpTotal);
+
+  // Per person
+  ['Vishal','Sarvjeet','Abid'].forEach(p=>{
+    const tot=expenses.filter(e=>e.person===p&&e.category==='Salary').reduce((s,e)=>s+(Number(e.amount)||0),0);
+    document.getElementById('bb-p-'+p.toLowerCase()).textContent=fmt(tot);
+  });
+
+  // Visual bar
+  const maxVal = Math.max(collected, totalDistributed, 1);
+  const bars = [
+    {label:'Collected from Deals', val:collected, color:'#16a34a', bg:'#dcfce7'},
+    {label:'Salaries Paid', val:salaryTotal, color:'#7c3aed', bg:'#ede9fe'},
+    {label:'Project Work', val:projectTotal, color:'#0d9488', bg:'#ccfbf1'},
+    {label:'Other Expenses', val:otherExpTotal, color:'#d97706', bg:'#fef3c7'},
+    {label:'Net Balance', val:Math.abs(netBalance), color: netBalance>=0?'#16a34a':'#dc2626', bg: netBalance>=0?'#dcfce7':'#fee2e2'},
+  ];
+  document.getElementById('bal-bar-wrap').innerHTML = bars.map(b=>`
+    <div style="display:flex;align-items:center;gap:12px">
+      <div style="width:130px;flex-shrink:0;font-size:11px;color:var(--muted);font-weight:500">${b.label}</div>
+      <div style="flex:1;height:10px;background:var(--paper);border-radius:99px;overflow:hidden">
+        <div style="height:100%;width:${b.val?Math.max(2,Math.round((b.val/maxVal)*100)):0}%;background:${b.color};border-radius:99px;transition:width .7s ease"></div>
+      </div>
+      <div style="width:90px;text-align:right;font-family:'Syne',sans-serif;font-weight:700;font-size:12px;color:${b.color}">${fmt(b.val)}</div>
+    </div>
+  `).join('');
+}
+
+// ── DOWNLOAD STORY ──
+function downloadStory(dealId, num){
+  const d = deals.find(x=>x.id===dealId);
+  if(!d) return;
+  const src = d['story'+num];
+  if(!src) return;
+  const a = document.createElement('a');
+  a.href = src;
+  a.download = `${(d.name||'deal').replace(/\s+/g,'_')}_story${num}.jpg`;
+  a.click();
+  toast('Downloading Story '+num,'success');
+}
+
+// ── INIT ──
+renderDashboard();
+renderTable();
+</script>
+</body>
+</html>
